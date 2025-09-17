@@ -34,19 +34,20 @@ from depth_anything_v2.dpt import DepthAnythingV2
 def main():
     # Parse command-line arguments
     parser = argparse.ArgumentParser(description='Generate depth maps and point clouds from images.')
-    parser.add_argument('--encoder', default='vitl', type=str, choices=['vits', 'vitb', 'vitl', 'vitg'],
+    parser.add_argument('--encoder', default='vitb', type=str, choices=['vits', 'vitb', 'vitl', 'vitg'],
                         help='Model encoder to use.')
-    parser.add_argument('--load-from', default='', type=str, required=True,
+    parser.add_argument('--load-from', default='./checkpoints/depth_anything_v2_metric_hypersim_vitb.pth', 
+                        type=str, required=False,
                         help='Path to the pre-trained model weights.')
     parser.add_argument('--max-depth', default=20, type=float,
                         help='Maximum depth value for the depth map.')
-    parser.add_argument('--img-path', type=str, required=True,
+    parser.add_argument('--img-path', type=str, required=False,
                         help='Path to the input image or directory containing images.')
     parser.add_argument('--outdir', type=str, default='./vis_pointcloud',
                         help='Directory to save the output point clouds.')
-    parser.add_argument('--focal-length-x', default=470.4, type=float,
+    parser.add_argument('--focal-length-x', default=263.79937744140625, type=float,
                         help='Focal length along the x-axis.')
-    parser.add_argument('--focal-length-y', default=470.4, type=float,
+    parser.add_argument('--focal-length-y', default=263.79937744140625, type=float,
                         help='Focal length along the y-axis.')
 
     args = parser.parse_args()
@@ -86,10 +87,13 @@ def main():
 
         # Load the image
         color_image = Image.open(filename).convert('RGB')
-        width, height = color_image.size
-
         # Read the image using OpenCV
         image = cv2.imread(filename)
+        width, height = color_image.size
+        print(width,height)
+        # image = cv2.resize(image,(540,960))
+        # width, height = image.shape[:2]
+        print(width,height)
         pred = depth_anything.infer_image(image, height)
 
         # Resize depth prediction to match the original image size
@@ -107,7 +111,7 @@ def main():
         pcd = o3d.geometry.PointCloud()
         pcd.points = o3d.utility.Vector3dVector(points)
         pcd.colors = o3d.utility.Vector3dVector(colors)
-        o3d.io.write_point_cloud(os.path.join(args.outdir, os.path.splitext(os.path.basename(filename))[0] + ".ply"), pcd)
+        o3d.io.write_point_cloud(os.path.join(args.outdir, os.path.splitext(os.path.basename(filename))[0] + ".pcd"), pcd)
 
 
 if __name__ == '__main__':
