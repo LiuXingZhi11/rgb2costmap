@@ -1,2 +1,5 @@
 # ignore .pth files
 *.pth
+# ignore .pcd .ply files
+*.pcd
+*.ply
